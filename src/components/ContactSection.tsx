@@ -181,12 +181,6 @@ export function ContactSection() {
         setSubmitStatus("success");
         if (whatsappUrl) {
           setGeneratedWhatsappUrl(whatsappUrl);
-          // Redireciona o usuário para o WhatsApp acelerado que a API gerou
-          try {
-            window.location.href = whatsappUrl;
-          } catch (e) {
-            console.error("Erro ao redirecionar para o WhatsApp:", e);
-          }
         }
       } else {
         setErrorMessage(errorMsg || content.contact.form.errorText);
