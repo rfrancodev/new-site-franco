@@ -32,6 +32,7 @@ export function ContactSection() {
   const [submitStatus, setSubmitStatus] = useState<"idle" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
   const [countdown, setCountdown] = useState(3);
+  const [generatedWhatsappUrl, setGeneratedWhatsappUrl] = useState("");
 
   const formatWhatsApp = (value: string) => {
     // Remove all non-digits
@@ -110,52 +111,65 @@ export function ContactSection() {
     setErrorMessage("");
 
     try {
+      const WORKER_API_URL = "https://site-webhook-processor.francorafael.workers.dev";
+
+      const payload = {
+        id: `lead_${Date.now()}`,
+        name: formData.name.trim(),
+        whatsapp: formData.whatsapp.trim(),
+        phone: formData.whatsapp.trim(),
+        company: formData.company.trim() || "não informada",
+        service: formData.service,
+        budget: formData.budget || "Não informado",
+        email: formData.email.trim().toLowerCase(),
+        message: formData.message.trim(),
+        source: "Formulário do Site (francorafael.com)"
+      };
+
+      // Envial para a API definitiva do Cloudflare Workers
+      const response = await fetch(WORKER_API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+
+      // Gravação paralela no banco Cloudflare D1
       let apiBaseUrl = import.meta.env.VITE_API_URL || "";
-      
-      // Detecção inteligente de ambiente
       const hostname = window.location.hostname;
       const isLocal = hostname === "localhost" || hostname === "127.0.0.1";
       const isStudioPreview = hostname.includes("us-west2.run.app");
       
-      // Se estivermos no domínio de produção (ex: francorafael.com), FORÇAMOS rota relativa ("")
-      // para acionar as Cloudflare Pages Functions nativas com integração ao banco D1.
       if (!isLocal && !isStudioPreview) {
         apiBaseUrl = "";
-      } else if (!apiBaseUrl) {
-        if (isStudioPreview) {
-          apiBaseUrl = "https://ais-pre-dwwk7tdp3w422qgquzvkxx-6392973582.us-west2.run.app";
-        }
+      } else if (!apiBaseUrl && isStudioPreview) {
+        apiBaseUrl = "https://ais-pre-dwwk7tdp3w422qgquzvkxx-6392973582.us-west2.run.app";
       }
 
-      const response = await fetch(`${apiBaseUrl}/api/leads`, {
+      fetch(`${apiBaseUrl}/api/leads`, {
         method: "POST",
         headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
+          "Content-Type": "application/json",
         },
-        body: new URLSearchParams({
-          name: formData.name.trim(),
-          whatsapp: formData.whatsapp.trim(),
-          email: formData.email.trim().toLowerCase(),
-          company: formData.company.trim(),
-          service: formData.service,
-          budget: formData.budget,
-          message: formData.message.trim(),
-          origin: "Formulário de Orçamento - site Franco Desenvolvedor",
-        }).toString(),
+        body: JSON.stringify(payload),
+      }).catch((err) => {
+        console.warn("Envio para D1 em segundo plano:", err);
       });
 
       let isSuccess = false;
       let errorMsg = "";
+      let whatsappUrl = "";
 
       try {
         const result = await response.json();
         isSuccess = response.ok && result.success;
-        if (!isSuccess) {
-          errorMsg = result.error || content.contact.form.errorText;
+        if (isSuccess) {
+          whatsappUrl = result.data?.whatsappUrl || "";
+        } else {
+          errorMsg = result.message || result.error || content.contact.form.errorText;
         }
       } catch (jsonErr) {
-        // Se a requisição HTTP retornou status OK (2xx), consideramos sucesso
-        // mesmo se a decodificação do JSON falhar ou for bloqueada por CORS do navegador!
         if (response.ok) {
           isSuccess = true;
         } else {
@@ -165,6 +179,15 @@ export function ContactSection() {
 
       if (isSuccess) {
         setSubmitStatus("success");
+        if (whatsappUrl) {
+          setGeneratedWhatsappUrl(whatsappUrl);
+          // Redireciona o usuário para o WhatsApp acelerado que a API gerou
+          try {
+            window.location.href = whatsappUrl;
+          } catch (e) {
+            console.error("Erro ao redirecionar para o WhatsApp:", e);
+          }
+        }
       } else {
         setErrorMessage(errorMsg || content.contact.form.errorText);
         setSubmitStatus("error");
@@ -191,6 +214,7 @@ export function ContactSection() {
     });
     setSubmitStatus("idle");
     setErrorMessage("");
+    setGeneratedWhatsappUrl("");
   };
 
   const handleWhatsAppDirect = () => {
@@ -355,7 +379,13 @@ export function ContactSection() {
 
                   <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4 w-full max-w-xl">
                     <button
-                      onClick={handleWhatsAppDirect}
+                      onClick={() => {
+                        if (generatedWhatsappUrl) {
+                          window.open(generatedWhatsappUrl, "_blank");
+                        } else {
+                          handleWhatsAppDirect();
+                        }
+                      }}
                       className="w-full sm:w-auto px-8 py-3.5 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black rounded-xl flex items-center justify-center space-x-2 transition-all cursor-pointer whitespace-nowrap shadow-lg shadow-emerald-500/10 hover:shadow-xl hover:shadow-emerald-500/20 transform hover:-translate-y-0.5"
                     >
                       <LucideIcon name="MessageSquare" size={18} />

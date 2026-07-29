@@ -9,6 +9,7 @@ interface Env {
       all: () => Promise<{ results: any[] }>;
     };
   };
+  WORKER_API_URL?: string;
   N8N_WEBHOOK_URL?: string;
 }
 
@@ -144,21 +145,19 @@ export async function onRequestPost(context: RequestContext): Promise<Response> 
       source
     };
 
-    // Envia os dados de forma assíncrona para o n8n se a variável de ambiente estiver configurada no painel Cloudflare
-    if (env.N8N_WEBHOOK_URL) {
-      waitUntil(
-        fetch(env.N8N_WEBHOOK_URL, {
-          method: "POST",
-          headers: { 
-            "Content-Type": "application/json",
-            "X-Source-Application": "Cloudflare-Pages" 
-          },
-          body: JSON.stringify(payloadParaN8n)
-        }).catch(err => console.error("Falha ao enviar lead para o n8n:", err))
-      );
-    } else {
-      console.warn("Aviso: N8N_WEBHOOK_URL não configurada no painel da Cloudflare. O lead foi salvo no D1, mas não enviado ao n8n.");
-    }
+    // Envia os dados de forma assíncrona para a API do Cloudflare Workers
+    const targetWebhookUrl = env.WORKER_API_URL || env.N8N_WEBHOOK_URL || "https://site-webhook-processor.francorafael.workers.dev";
+    
+    waitUntil(
+      fetch(targetWebhookUrl, {
+        method: "POST",
+        headers: { 
+          "Content-Type": "application/json",
+          "X-Source-Application": "Cloudflare-Pages" 
+        },
+        body: JSON.stringify(payloadParaN8n)
+      }).catch(err => console.error("Falha ao enviar lead para a API do Workers:", err))
+    );
 
     return new Response(
       JSON.stringify({ success: true, lead: payloadParaN8n }),

@@ -71,43 +71,31 @@ app.post(["/api/contact", "/api/leads"], async (req, res) => {
       });
     }
 
-    let n8nWebhookUrl = process.env.N8N_WEBHOOK_URL;
+    let workerWebhookUrl = process.env.WORKER_API_URL || process.env.N8N_WEBHOOK_URL || "https://site-webhook-processor.francorafael.workers.dev";
     const scriptUrl = process.env.GOOGLE_SHEETS_SCRIPT_URL;
 
-    // Normalização automática: se o usuário atualizou o path no n8n para "/leads-site"
-    // mas a variável de ambiente (env) ainda aponta para "/formulario-contato" ou "/formulario-site",
-    // nós normalizamos dinamicamente para garantir que o envio funcione imediatamente.
-    if (n8nWebhookUrl) {
-      const originalUrl = n8nWebhookUrl;
-      n8nWebhookUrl = n8nWebhookUrl
-        .replace("/formulario-contato", "/leads-site")
-        .replace("/formulario-site", "/leads-site");
-      
-      if (originalUrl !== n8nWebhookUrl) {
-        console.log(`[Normalização de Webhook] Atualizando endpoint antigo de ${originalUrl} para ${n8nWebhookUrl}`);
-      }
-    }
-
     const payload = {
+      id: `lead_${Date.now()}`,
       timestamp: new Date().toISOString(),
       name: name.trim(),
       whatsapp: whatsapp.trim(),
+      phone: whatsapp.trim(),
       email: email.trim().toLowerCase(),
-      company: company ? company.trim() : "Não informado",
+      company: company ? company.trim() : "não informada",
       service,
       budget: budget || "Não informado",
       message: message.trim(),
-      origin: origin || "Formulário de Contato",
+      source: origin || "Formulário de Contato (francorafael.com)",
     };
 
     console.log("=== NOVA SOLICITAÇÃO DE ORÇAMENTO ===");
     console.log(JSON.stringify(payload, null, 2));
 
-    // A. n8n Webhook Integration takes priority
-    if (n8nWebhookUrl && n8nWebhookUrl.trim() !== "") {
-      console.log(`Enviando dados para o Webhook do n8n em: ${n8nWebhookUrl}`);
+    // A. Cloudflare Worker API / Webhook Integration
+    if (workerWebhookUrl && workerWebhookUrl.trim() !== "") {
+      console.log(`Enviando dados para a API do Workers em: ${workerWebhookUrl}`);
       
-      const response = await fetch(n8nWebhookUrl, {
+      const response = await fetch(workerWebhookUrl, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
