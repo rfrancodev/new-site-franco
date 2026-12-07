@@ -212,15 +212,19 @@ export function ContactSection() {
   };
 
   const handleWhatsAppDirect = () => {
-    const name = formData.name || "Interessado";
+    const name = formData.name.trim();
     const service = formData.service || "Solução Digital";
-    const customText = `Olá Rafael! Meu nome é ${name}. Gostaria de solicitar um orçamento para: ${service}.`;
+    // Sem placeholder de nome: se o visitante ainda não informou o nome,
+    // a mensagem vai sem "Meu nome é ...".
+    const customText = name
+      ? `Olá Rafael! Meu nome é ${name}. Gostaria de solicitar um orçamento para: ${service}.`
+      : `Olá Rafael! Gostaria de solicitar um orçamento para: ${service}.`;
     const url = `https://wa.me/${content.site.whatsappNumber}?text=${encodeURIComponent(customText)}`;
     window.open(url, "_blank");
   };
 
   const getWhatsAppFallbackUrl = useCallback(() => {
-    const name = formData.name.trim() || "Interessado";
+    const name = formData.name.trim() || "Não informado";
     const service = formData.service || "Solução Digital";
     const email = formData.email.trim() || "Não informado";
     const phone = formData.whatsapp.trim() || "Não informado";
@@ -328,6 +332,24 @@ export function ContactSection() {
           >
             {content.contact.subtitle}
           </motion.p>
+        </div>
+
+        {/* Direct contact info (phone and e-mail shown as text) */}
+        <div className="max-w-3xl mx-auto mb-10 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-8 text-sm sm:text-base">
+          <a
+            href="tel:+5535999057566"
+            className="flex items-center gap-2 text-slate-300 hover:text-emerald-400 font-semibold transition-colors"
+          >
+            <LucideIcon name="Phone" size={16} className="text-emerald-400" />
+            <span>(35) 99905-7566</span>
+          </a>
+          <a
+            href="mailto:rfrancodev@gmail.com"
+            className="flex items-center gap-2 text-slate-300 hover:text-emerald-400 font-semibold transition-colors"
+          >
+            <LucideIcon name="Mail" size={16} className="text-emerald-400" />
+            <span>rfrancodev@gmail.com</span>
+          </a>
         </div>
 
         {/* Contact Form Layout */}
