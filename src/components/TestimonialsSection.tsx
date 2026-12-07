@@ -60,9 +60,9 @@ export function TestimonialsSection() {
                 </div>
 
                 <div>
-                  <h4 className="text-sm sm:text-base font-bold text-white font-display">
+                  <h3 className="text-sm sm:text-base font-bold text-white font-display">
                     {item.name}
-                  </h4>
+                  </h3>
                   <p className="text-xs text-slate-500 font-medium">
                     {item.role}
                   </p>

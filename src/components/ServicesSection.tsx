@@ -209,9 +209,9 @@ export function ServicesSection() {
                   <span className="text-[10px] font-black text-emerald-400 uppercase tracking-widest font-mono">
                     Detalhes do Serviço
                   </span>
-                  <h4 className="text-xl sm:text-2xl font-black text-white font-display leading-tight pr-6">
+                  <h3 className="text-xl sm:text-2xl font-black text-white font-display leading-tight pr-6">
                     {selectedService.title}
-                  </h4>
+                  </h3>
                 </div>
               </div>
 
@@ -227,10 +227,10 @@ export function ServicesSection() {
                 {/* Applications / Examples Section */}
                 {selectedService.applications && (
                   <div className="pt-6 border-t border-slate-800/80">
-                    <h5 className="text-xs font-black text-slate-400 uppercase tracking-widest font-mono flex items-center gap-2 mb-6">
+                    <h4 className="text-xs font-black text-slate-400 uppercase tracking-widest font-mono flex items-center gap-2 mb-6">
                       <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
                       Exemplos de Aplicação Prática para Empresas
-                    </h5>
+                    </h4>
 
                     <div className="space-y-4 sm:space-y-5">
                       {selectedService.applications.map((app, appIdx) => (
@@ -242,9 +242,9 @@ export function ServicesSection() {
                             <LucideIcon name="Check" size={14} />
                           </div>
                           <div className="space-y-1">
-                            <h6 className="text-sm font-bold text-white">
+                            <h5 className="text-sm font-bold text-white">
                               {app.title}
-                            </h6>
+                            </h5>
                             <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
                               {app.description}
                             </p>

@@ -92,9 +92,9 @@ export function AboutSection() {
                   </div>
                   <span className="text-2xl">{card.badge}</span>
                 </div>
-                <h4 className="text-lg font-bold text-white mb-2 font-display group-hover:text-emerald-400 transition-colors">
+                <h3 className="text-lg font-bold text-white mb-2 font-display group-hover:text-emerald-400 transition-colors">
                   {card.title}
-                </h4>
+                </h3>
                 <p className="text-sm text-slate-400 leading-relaxed">
                   {card.description}
                 </p>

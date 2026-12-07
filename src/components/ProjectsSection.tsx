@@ -3,7 +3,27 @@ import { LucideIcon } from "./LucideIcon";
 import { TiltCard } from "./TiltCard";
 import content from "../content/content.json";
 
+// Mapeia cada projeto para o valor correspondente do campo
+// "Qual solução você procura?" do formulário de contato, para que o botão
+// "Solicitar Projeto" já deixe a solução pré-selecionada.
+const projectIdToFormValue: Record<string, string> = {
+  "proj-ia-agents": "Agentes de IA",
+  "proj-bi-corp": "Dashboard Power BI",
+  "proj-saas-cloud": "Automação de Processos",
+  "proj-mundo-ia": "Inteligência Artificial",
+};
+
 export function ProjectsSection() {
+  const handleRequestProject = (projectId: string) => {
+    // Pré-seleciona a solução no formulário (o ContactSection escuta
+    // o evento "select-service" e atualiza o campo).
+    const mappedService = projectIdToFormValue[projectId] || "";
+    if (mappedService) {
+      window.dispatchEvent(new CustomEvent("select-service", { detail: mappedService }));
+    }
+    handleScrollToContact();
+  };
+
   const handleScrollToContact = () => {
     const element = document.getElementById("contato");
     if (element) {
@@ -140,7 +160,7 @@ export function ProjectsSection() {
                     <div className="pt-2 flex items-center justify-between">
                       <span className="text-[10px] font-mono text-slate-500 uppercase tracking-widest">Solução Concluída</span>
                       <button
-                        onClick={handleScrollToContact}
+                        onClick={() => handleRequestProject(project.id)}
                         className="text-xs sm:text-sm font-bold text-emerald-400 hover:text-emerald-300 flex items-center gap-1.5 transition-colors cursor-pointer group-hover:translate-x-1 transform transition-transform"
                       >
                         <span>Solicitar Projeto</span>
