@@ -47,25 +47,25 @@ export function Footer() {
                 />
               </div>
             </button>
-            <p className="text-sm text-slate-500 font-medium">
+            <p className="text-sm text-slate-300 font-medium">
               {content.footer.text.split(" | ")[1]}
             </p>
-            <p className="text-xs text-slate-600 max-w-sm leading-relaxed">
+            <p className="text-xs text-slate-400 max-w-sm leading-relaxed">
               {content.footer.disclaimer}
             </p>
           </div>
 
           {/* Navigation Links Col */}
           <div className="md:col-span-4 space-y-4">
-            <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest font-mono">
+            <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest font-mono">
               Navegação Rápida
-            </h4>
+            </h3>
             <div className="grid grid-cols-2 gap-2 text-sm">
               {content.navbar.links.map((link) => (
                 <button
                   key={link.id}
                   onClick={() => scrollToSection(link.id)}
-                  className="text-slate-500 hover:text-emerald-400 hover:translate-x-1 transform transition-all text-left py-1.5 cursor-pointer font-medium"
+                  className="text-slate-300 hover:text-emerald-400 hover:translate-x-1 transform transition-all text-left py-1.5 cursor-pointer font-medium"
                 >
                   {link.label}
                 </button>
@@ -75,9 +75,9 @@ export function Footer() {
 
           {/* Socials & Actions Col */}
           <div className="md:col-span-3 space-y-4">
-            <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest font-mono">
+            <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest font-mono">
               Redes & Contatos
-            </h4>
+            </h3>
             <div className="flex space-x-3.5">
               <a
                 href="https://linkedin.com/in/rafa-franco"
@@ -97,11 +97,37 @@ export function Footer() {
               >
                 <LucideIcon name="Github" size={18} />
               </a>
+              <a
+                href="https://instagram.com/rafafranco.ia"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="h-10 w-10 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-emerald-400 hover:border-emerald-500/20 flex items-center justify-center transition-all"
+                aria-label="Instagram Profile"
+              >
+                <LucideIcon name="Instagram" size={18} />
+              </a>
+            </div>
+
+            <div className="space-y-2 text-sm">
+              <a
+                href="tel:+5535999057566"
+                className="flex items-center gap-2 text-slate-300 hover:text-emerald-400 font-medium transition-colors"
+              >
+                <LucideIcon name="Phone" size={14} className="text-emerald-400" />
+                <span>(35) 99905-7566</span>
+              </a>
+              <a
+                href="mailto:rfrancodev@gmail.com"
+                className="flex items-center gap-2 text-slate-300 hover:text-emerald-400 font-medium transition-colors"
+              >
+                <LucideIcon name="Mail" size={14} className="text-emerald-400" />
+                <span>rfrancodev@gmail.com</span>
+              </a>
             </div>
             
             <button
               onClick={handleScrollTop}
-              className="text-xs font-bold text-slate-600 hover:text-emerald-400 flex items-center gap-1 cursor-pointer pt-4"
+              className="text-xs font-bold text-slate-400 hover:text-emerald-400 flex items-center gap-1 cursor-pointer pt-4"
             >
               <span>Voltar ao topo</span>
               <LucideIcon name="ArrowUpRight" size={12} />
@@ -111,7 +137,7 @@ export function Footer() {
         </div>
 
         {/* Footer bottom */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-slate-600">
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-slate-400">
           <div>{content.footer.copyright}</div>
           <div>Desenvolvido por Rafael Franco • 2026</div>
         </div>
