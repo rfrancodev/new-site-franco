@@ -335,7 +335,7 @@
   },
   "contact": {
     "title": "Vamos transformar sua ideia em uma solução que gera resultados?",
-    "subtitle": "Conte um pouco sobre seu projeto ou desafio. Vou analisar sua necessidade e retornar com uma proposta personalizada, sem compromisso, em até 24 horas úteis.",
+    "subtitle": "Responda 3 perguntas rápidas e caia direto no meu WhatsApp. Sem formulário chato, sem compromisso, e eu mesmo respondo em até 24 horas úteis.",
     "form": {
       "nameLabel": "Nome",
       "namePlaceholder": "Como você se chama?",
@@ -351,10 +351,10 @@
       "budgetPlaceholder": "Selecione uma faixa",
       "messageLabel": "Conte sobre seu projeto",
       "messagePlaceholder": "Descreva seu objetivo, o problema que deseja resolver ou a ideia que pretende desenvolver. Quanto mais detalhes, mais precisa será minha análise.",
-      "submitButton": "Solicitar Orçamento",
+      "submitButton": "Enviar e falar no WhatsApp",
       "submittingButton": "Enviando solicitação...",
       "successTitle": "Solicitação enviada com sucesso!",
-      "successText": "Obrigado pelo contato, {name}! Recebi sua solicitação e farei uma análise inicial do seu projeto. Em até 24 horas úteis entrarei em contato pelo WhatsApp ou e-mail informado para alinharmos os próximos passos.",
+      "successText": "Valeu, {name}! Recebi suas respostas. Toque no botão abaixo para já cair no meu WhatsApp com tudo preenchido, ou aguarde que eu te chamo em até 24 horas úteis.",
       "errorText": "Não foi possível enviar sua solicitação neste momento. Tente novamente em alguns instantes ou entre em contato diretamente pelo WhatsApp.",
       "services": [
         "Dashboard Power BI",

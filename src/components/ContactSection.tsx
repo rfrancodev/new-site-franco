@@ -3,14 +3,36 @@ import { motion, AnimatePresence } from "motion/react";
 import { LucideIcon } from "./LucideIcon";
 import content from "../content/content.json";
 
+// Fluxo de contato em etapas (uma pergunta por vez), inspirado na redução de
+// atrito: sem e-mail obrigatório, sem faixa de investimento e sem textão.
+// O lead continua sendo registrado no backend (Worker + D1) e o visitante
+// termina no WhatsApp com o resumo já preenchido.
+const SERVICE_OPTIONS = [
+  { label: "Site ou landing page", value: "Desenvolvimento de Site", icon: "Globe" },
+  { label: "Automação de processos", value: "Automação de Processos", icon: "Cpu" },
+  { label: "Dashboard / BI", value: "Dashboard Power BI", icon: "BarChart3" },
+  { label: "Sistema sob medida", value: "Sistema Web Sob Medida", icon: "LayoutGrid" },
+  { label: "IA / chatbot", value: "Inteligência Artificial", icon: "Sparkles" },
+  { label: "Outro", value: "Outro", icon: "HelpCircle" },
+];
+
+const GOAL_OPTIONS = [
+  "Conseguir mais clientes ou vendas",
+  "Sair do manual e economizar tempo",
+  "Organizar dados e indicadores",
+  "Deixar o negócio mais profissional",
+  "Outro objetivo",
+];
+
+const TOTAL_STEPS = 4;
+
 export function ContactSection() {
+  const [step, setStep] = useState(0);
   const [formData, setFormData] = useState({
     name: "",
-    email: "",
     whatsapp: "",
-    company: "",
     service: "",
-    budget: "",
+    goal: "",
     message: "",
     _honeypot: "", // Honeypot field for bot protection
   });
@@ -20,6 +42,8 @@ export function ContactSection() {
       const customEvent = e as CustomEvent<string>;
       if (customEvent.detail) {
         setFormData((prev) => ({ ...prev, service: customEvent.detail }));
+        // Serviço já escolhido nas seções acima: pula direto para o objetivo.
+        setStep((prev) => (prev === 0 ? 1 : prev));
       }
     };
     window.addEventListener("select-service", handleSelectService);
@@ -35,10 +59,7 @@ export function ContactSection() {
   const [generatedWhatsappUrl, setGeneratedWhatsappUrl] = useState("");
 
   const formatWhatsApp = (value: string) => {
-    // Remove all non-digits
     const clean = value.replace(/\D/g, "");
-    
-    // Format based on length: (XX) XXXXX-XXXX or (XX) XXXX-XXXX
     if (clean.length === 0) return "";
     if (clean.length <= 2) return `(${clean}`;
     if (clean.length <= 6) return `(${clean.slice(0, 2)}) ${clean.slice(2)}`;
@@ -46,63 +67,63 @@ export function ContactSection() {
     return `(${clean.slice(0, 2)}) ${clean.slice(2, 7)}-${clean.slice(7, 11)}`;
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     if (name === "whatsapp") {
-      const formatted = formatWhatsApp(value);
-      setFormData((prev) => ({ ...prev, [name]: formatted }));
+      setFormData((prev) => ({ ...prev, whatsapp: formatWhatsApp(value) }));
     } else {
       setFormData((prev) => ({ ...prev, [name]: value }));
     }
   };
 
-  const handleServiceSelect = (val: string) => {
-    setFormData((prev) => ({ ...prev, service: val }));
+  const pickService = (value: string) => {
+    setFormData((prev) => ({ ...prev, service: value }));
+    setErrorMessage("");
+    setStep(1);
   };
 
-  const handleBudgetSelect = (val: string) => {
-    setFormData((prev) => ({ ...prev, budget: val }));
+  const pickGoal = (value: string) => {
+    setFormData((prev) => ({ ...prev, goal: value }));
+    setErrorMessage("");
+    setStep(2);
   };
+
+  const goNextFromContact = () => {
+    if (formData.name.trim().length < 3) {
+      setErrorMessage("Me conta seu nome para eu saber com quem estou falando.");
+      return;
+    }
+    const cleanPhone = formData.whatsapp.replace(/\D/g, "");
+    if (cleanPhone.length < 10 || cleanPhone.length > 15) {
+      setErrorMessage("Insira um WhatsApp válido com DDD (exemplo: (35) 99999-9999).");
+      return;
+    }
+    setErrorMessage("");
+    setStep(3);
+  };
+
+  const buildLeadMessage = useCallback(() => {
+    const parts = [`Objetivo: ${formData.goal || "não informado"}.`];
+    if (formData.message.trim()) parts.push(formData.message.trim());
+    return parts.join(" ");
+  }, [formData.goal, formData.message]);
+
+  const buildWhatsAppSummaryUrl = useCallback(() => {
+    const name = formData.name.trim();
+    const lines = [
+      `Olá Rafael! Meu nome é ${name}.`,
+      `Preciso de: ${formData.service || "Solução Digital"}.`,
+      `Objetivo: ${formData.goal || "não informado"}.`,
+    ];
+    if (formData.message.trim()) lines.push(`Detalhe: ${formData.message.trim()}`);
+    return `https://wa.me/${content.site.whatsappNumber}?text=${encodeURIComponent(lines.join("\n"))}`;
+  }, [formData]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Check honeypot first
     if (formData._honeypot) {
-      console.log("Spam bot detected!");
-      setSubmitStatus("success"); // Silently ignore spam bots, pretending to succeed
-      return;
-    }
-
-    // Client-side validation: 1. Field presence
-    if (!formData.name.trim() || !formData.whatsapp.trim() || !formData.email.trim() || !formData.service || !formData.message.trim()) {
-      setErrorMessage("Por favor, preencha todos os campos obrigatórios (*).");
-      return;
-    }
-
-    // Client-side validation: 2. Name validation
-    if (formData.name.trim().length < 3) {
-      setErrorMessage("Por favor, insira seu nome completo ou pelo menos 3 caracteres.");
-      return;
-    }
-
-    // Client-side validation: 3. Email regex validation
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(formData.email.trim())) {
-      setErrorMessage("Por favor, insira um e-mail válido (exemplo: nome@empresa.com.br).");
-      return;
-    }
-
-    // Client-side validation: 4. WhatsApp length check (including DDD)
-    const cleanPhone = formData.whatsapp.replace(/\D/g, "");
-    if (cleanPhone.length < 10 || cleanPhone.length > 15) {
-      setErrorMessage("Por favor, insira um WhatsApp válido com DDD (exemplo: (11) 99999-9999).");
-      return;
-    }
-
-    // Client-side validation: 5. Message length validation
-    if (formData.message.trim().length < 10) {
-      setErrorMessage("Por favor, detalhe seu projeto ou necessidade com pelo menos 10 caracteres.");
+      setSubmitStatus("success"); // Silently ignore spam bots
       return;
     }
 
@@ -118,20 +139,17 @@ export function ContactSection() {
         name: formData.name.trim(),
         whatsapp: formData.whatsapp.trim(),
         phone: formData.whatsapp.trim(),
-        company: formData.company.trim() || "não informada",
+        company: "não informada",
         service: formData.service,
-        budget: formData.budget || "Não informado",
-        email: formData.email.trim().toLowerCase(),
-        message: formData.message.trim(),
-        source: "Formulário do Site (francorafael.com)"
+        budget: "Não informado",
+        email: "",
+        message: buildLeadMessage(),
+        source: "Formulário do Site (francorafael.com) - fluxo em etapas",
       };
 
-      // Envial para a API definitiva do Cloudflare Workers
       const response = await fetch(WORKER_API_URL, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
 
@@ -140,18 +158,14 @@ export function ContactSection() {
       const hostname = window.location.hostname;
       const isLocal = hostname === "localhost" || hostname === "127.0.0.1";
       const isStudioPreview = hostname.includes("us-west2.run.app");
-      
       if (!isLocal && !isStudioPreview) {
         apiBaseUrl = "";
       } else if (!apiBaseUrl && isStudioPreview) {
         apiBaseUrl = "https://ais-pre-dwwk7tdp3w422qgquzvkxx-6392973582.us-west2.run.app";
       }
-
       fetch(`${apiBaseUrl}/api/leads`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       }).catch((err) => {
         console.warn("Envio para D1 em segundo plano:", err);
@@ -160,7 +174,6 @@ export function ContactSection() {
       let isSuccess = false;
       let errorMsg = "";
       let whatsappUrl = "";
-
       try {
         const result = await response.json();
         isSuccess = response.ok && result.success;
@@ -179,9 +192,7 @@ export function ContactSection() {
 
       if (isSuccess) {
         setSubmitStatus("success");
-        if (whatsappUrl) {
-          setGeneratedWhatsappUrl(whatsappUrl);
-        }
+        setGeneratedWhatsappUrl(whatsappUrl || buildWhatsAppSummaryUrl());
       } else {
         setErrorMessage(errorMsg || content.contact.form.errorText);
         setSubmitStatus("error");
@@ -196,16 +207,8 @@ export function ContactSection() {
   };
 
   const handleReset = () => {
-    setFormData({
-      name: "",
-      email: "",
-      whatsapp: "",
-      company: "",
-      service: "",
-      budget: "",
-      message: "",
-      _honeypot: "",
-    });
+    setFormData({ name: "", whatsapp: "", service: "", goal: "", message: "", _honeypot: "" });
+    setStep(0);
     setSubmitStatus("idle");
     setErrorMessage("");
     setGeneratedWhatsappUrl("");
@@ -214,8 +217,6 @@ export function ContactSection() {
   const handleWhatsAppDirect = () => {
     const name = formData.name.trim();
     const service = formData.service || "Solução Digital";
-    // Sem placeholder de nome: se o visitante ainda não informou o nome,
-    // a mensagem vai sem "Meu nome é ...".
     const customText = name
       ? `Olá Rafael! Meu nome é ${name}. Gostaria de solicitar um orçamento para: ${service}.`
       : `Olá Rafael! Gostaria de solicitar um orçamento para: ${service}.`;
@@ -223,45 +224,16 @@ export function ContactSection() {
     window.open(url, "_blank");
   };
 
-  const getWhatsAppFallbackUrl = useCallback(() => {
-    const name = formData.name.trim() || "Não informado";
-    const service = formData.service || "Solução Digital";
-    const email = formData.email.trim() || "Não informado";
-    const phone = formData.whatsapp.trim() || "Não informado";
-    const company = formData.company.trim() || "Não informada";
-    const budget = formData.budget || "Não informado";
-    const message = formData.message.trim() || "Sem mensagem adicional";
-
-    const customText = `Olá Rafael! O envio do formulário pelo site apresentou uma instabilidade na automação, então estou enviando os dados diretamente por aqui:
-
-*Nome:* ${name}
-*WhatsApp:* ${phone}
-*E-mail:* ${email}
-*Empresa:* ${company}
-*Serviço:* ${service}
-*Orçamento:* ${budget}
-
-*Mensagem:* ${message}`;
-
-    return `https://wa.me/${content.site.whatsappNumber}?text=${encodeURIComponent(customText)}`;
-  }, [formData]);
+  const getWhatsAppFallbackUrl = useCallback(() => buildWhatsAppSummaryUrl(), [buildWhatsAppSummaryUrl]);
 
   const handleWhatsAppFallback = useCallback(() => {
     const url = getWhatsAppFallbackUrl();
     const isIframe = window.self !== window.top;
-    
-    // Tenta abrir em nova aba primeiro (preferência do usuário)
     const newWindow = window.open(url, "_blank");
-    
-    // Se window.open falhar (bloqueador de popups do navegador ou restrições de iframe):
     if (!newWindow || newWindow.closed || typeof newWindow.closed === "undefined") {
       if (!isIframe) {
-        // Se NÃO estiver em iframe, o redirecionamento direto por window.location.href é 100% confiável e nunca bloqueado.
         window.location.href = url;
       } else {
-        // Se estiver em iframe, evitamos acessar diretamente window.top.location para não disparar erro de segurança (cross-origin).
-        // Em vez disso, tentamos abrir via clique programático em elemento link temporário com target="_blank".
-        // Caso o navegador bloqueie por falta de interação do usuário, o link amigável já estará renderizado na tela.
         try {
           const link = document.createElement("a");
           link.href = url;
@@ -277,7 +249,6 @@ export function ContactSection() {
     }
   }, [getWhatsAppFallbackUrl]);
 
-  // 1. Efeito para controlar o decremento do timer de forma pura
   useEffect(() => {
     let interval: NodeJS.Timeout;
     if (submitStatus === "error") {
@@ -297,22 +268,28 @@ export function ContactSection() {
     };
   }, [submitStatus]);
 
-  // 2. Efeito separado para disparar o redirecionamento quando o countdown chega a exatamente 0
   useEffect(() => {
     if (submitStatus === "error" && countdown === 0) {
       handleWhatsAppFallback();
     }
   }, [countdown, submitStatus, handleWhatsAppFallback]);
 
+  const optionButtonClass = (selected: boolean) =>
+    `w-full text-left px-5 py-4 rounded-xl border font-bold transition-all cursor-pointer flex items-center justify-between gap-3 ${
+      selected
+        ? "border-emerald-500 bg-emerald-500/10 text-white"
+        : "border-slate-800 bg-slate-950/50 text-slate-300 hover:border-emerald-500/60 hover:text-white"
+    }`;
+
+  const inputClass =
+    "w-full pl-10 pr-4 py-3.5 rounded-xl border border-slate-800 bg-slate-950/50 hover:border-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-white placeholder-slate-600 transition-all duration-200";
+
   return (
     <section id="contato" className="py-24 bg-slate-950 relative overflow-hidden">
-      {/* Ambient background glows */}
       <div className="absolute bottom-1/4 right-1/4 w-[350px] h-[350px] bg-emerald-500/5 rounded-full blur-[100px] pointer-events-none" />
       <div className="absolute top-1/3 left-1/4 w-[250px] h-[250px] bg-teal-500/5 rounded-full blur-[80px] pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        
-        {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
@@ -334,7 +311,6 @@ export function ContactSection() {
           </motion.p>
         </div>
 
-        {/* Direct contact info (phone and e-mail shown as text) */}
         <div className="max-w-3xl mx-auto mb-10 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-8 text-sm sm:text-base">
           <a
             href="tel:+5535999057566"
@@ -352,7 +328,6 @@ export function ContactSection() {
           </a>
         </div>
 
-        {/* Contact Form Layout */}
         <div className="max-w-3xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -361,7 +336,6 @@ export function ContactSection() {
             transition={{ duration: 0.6 }}
             className="bg-slate-900/30 rounded-3xl border border-slate-900 p-6 sm:p-10 shadow-2xl backdrop-blur-md relative overflow-hidden"
           >
-            {/* Honeypot field (hidden from screen readers & users but accessible by bots) */}
             <input
               type="text"
               name="_honeypot"
@@ -374,8 +348,8 @@ export function ContactSection() {
 
             <AnimatePresence mode="wait">
               {submitStatus === "success" ? (
-                /* Success Message Panel */
                 <motion.div
+                  key="success"
                   initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.95 }}
@@ -384,15 +358,12 @@ export function ContactSection() {
                   <div className="h-20 w-20 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center mb-6 animate-bounce">
                     <LucideIcon name="Check" size={40} />
                   </div>
-                  
                   <h3 className="text-2xl font-black text-white font-display">
                     {content.contact.form.successTitle}
                   </h3>
-                  
                   <p className="mt-4 text-slate-300 max-w-md mx-auto leading-relaxed text-sm sm:text-base">
                     {content.contact.form.successText.replace("{name}", formData.name)}
                   </p>
-
                   <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4 w-full max-w-xl">
                     <button
                       onClick={() => {
@@ -407,7 +378,6 @@ export function ContactSection() {
                       <LucideIcon name="MessageSquare" size={18} />
                       <span>Falar no WhatsApp Agora</span>
                     </button>
-                    
                     <button
                       onClick={handleReset}
                       className="w-full sm:w-auto px-8 py-3.5 bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white font-bold rounded-xl border border-slate-800 transition-all cursor-pointer whitespace-nowrap transform hover:-translate-y-0.5"
@@ -417,10 +387,10 @@ export function ContactSection() {
                   </div>
                 </motion.div>
               ) : submitStatus === "error" ? (
-                /* Error/Fallback Message Panel with Auto-Redirect */
                 <motion.div
+                  key="error"
                   initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
+                  animate={{ opacity: 1, scale: 0.95 }}
                   exit={{ opacity: 0, scale: 0.95 }}
                   className="text-center py-12 flex flex-col items-center"
                 >
@@ -428,18 +398,14 @@ export function ContactSection() {
                     <div className="absolute inset-0 rounded-full border-2 border-emerald-500/10 border-t-emerald-400 animate-spin" />
                     <span className="text-xl font-black font-display text-emerald-400">{countdown}s</span>
                   </div>
-                  
                   <h3 className="text-2xl font-black text-white font-display max-w-md mx-auto leading-tight">
                     Sua mensagem será redirecionada automaticamente em {countdown}s
                   </h3>
-                  
                   <p className="mt-4 text-slate-300 max-w-lg mx-auto leading-relaxed text-sm sm:text-base">
                     Detectamos uma instabilidade temporária em nossa integração automática pelo site.
                     <br />
-                    <span className="text-emerald-400 font-bold">Mas seus dados já estão salvos e prontos para envio!</span>
+                    <span className="text-emerald-400 font-bold">Mas suas respostas já estão prontas para envio!</span>
                   </p>
-
-                  {/* Elegant link helper if countdown reaches 0 and redirection was blocked by browser pop-up blocker */}
                   {countdown === 0 && (
                     <motion.p
                       initial={{ opacity: 0, y: 10 }}
@@ -457,7 +423,6 @@ export function ContactSection() {
                       </a>
                     </motion.p>
                   )}
-
                   <div className="mt-8 flex justify-center w-full max-w-sm">
                     <button
                       onClick={() => setSubmitStatus("idle")}
@@ -468,186 +433,206 @@ export function ContactSection() {
                   </div>
                 </motion.div>
               ) : (
-                /* Main Form Panel */
-                <motion.form
-                  key="contact-form"
-                  onSubmit={handleSubmit}
-                  className="space-y-6"
-                >
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    {/* Name */}
-                    <div className="space-y-2">
-                      <label htmlFor="name" className="text-xs font-bold text-slate-400 uppercase tracking-widest font-mono">
-                        {content.contact.form.nameLabel} <span className="text-emerald-500">*</span>
-                      </label>
-                      <div className="relative">
-                        <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500 pointer-events-none">
-                          <LucideIcon name="User" size={16} />
-                        </span>
-                        <input
-                          id="name"
-                          type="text"
-                          name="name"
-                          required
-                          value={formData.name}
-                          onChange={handleChange}
-                          placeholder={content.contact.form.namePlaceholder}
-                          className="w-full pl-10 pr-4 py-3.5 rounded-xl border border-slate-800 bg-slate-950/50 hover:border-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-white placeholder-slate-600 transition-all duration-200"
-                        />
-                      </div>
+                <motion.form key="contact-form" onSubmit={handleSubmit} className="space-y-6">
+                  {/* Progresso */}
+                  <div>
+                    <div className="flex items-center justify-between text-xs font-bold text-slate-500 uppercase tracking-widest font-mono mb-2">
+                      <span>Passo {step + 1} de {TOTAL_STEPS}</span>
+                      <span>Leva menos de 1 minuto</span>
                     </div>
-
-                    {/* WhatsApp */}
-                    <div className="space-y-2">
-                      <label htmlFor="whatsapp" className="text-xs font-bold text-slate-400 uppercase tracking-widest font-mono">
-                        {content.contact.form.phoneLabel} <span className="text-emerald-500">*</span>
-                      </label>
-                      <div className="relative">
-                        <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500 pointer-events-none">
-                          <LucideIcon name="Phone" size={16} />
-                        </span>
-                        <input
-                          id="whatsapp"
-                          type="tel"
-                          name="whatsapp"
-                          required
-                          value={formData.whatsapp}
-                          onChange={handleChange}
-                          placeholder={content.contact.form.phonePlaceholder}
-                          className="w-full pl-10 pr-4 py-3.5 rounded-xl border border-slate-800 bg-slate-950/50 hover:border-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-white placeholder-slate-600 transition-all duration-200"
-                        />
-                      </div>
+                    <div className="h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                      <div
+                        className="h-full bg-emerald-500 rounded-full transition-all duration-300"
+                        style={{ width: `${((step + 1) / TOTAL_STEPS) * 100}%` }}
+                      />
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    {/* Email */}
-                    <div className="space-y-2">
-                      <label htmlFor="email" className="text-xs font-bold text-slate-400 uppercase tracking-widest font-mono">
-                        {content.contact.form.emailLabel} <span className="text-emerald-500">*</span>
-                      </label>
-                      <div className="relative">
-                        <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500 pointer-events-none">
-                          <LucideIcon name="Mail" size={16} />
-                        </span>
-                        <input
-                          id="email"
-                          type="email"
-                          name="email"
-                          required
-                          value={formData.email}
-                          onChange={handleChange}
-                          placeholder={content.contact.form.emailPlaceholder}
-                          className="w-full pl-10 pr-4 py-3.5 rounded-xl border border-slate-800 bg-slate-950/50 hover:border-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-white placeholder-slate-600 transition-all duration-200"
-                        />
-                      </div>
-                    </div>
+                  <AnimatePresence mode="wait">
+                    {step === 0 && (
+                      <motion.div
+                        key="step-service"
+                        initial={{ opacity: 0, x: 24 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -24 }}
+                        transition={{ duration: 0.25 }}
+                        className="space-y-3"
+                      >
+                        <h3 className="text-xl sm:text-2xl font-black text-white font-display pb-2">
+                          Com o que você precisa de ajuda?
+                        </h3>
+                        {formData.service &&
+                          !SERVICE_OPTIONS.some((o) => o.value === formData.service) && (
+                            <button
+                              type="button"
+                              onClick={() => pickService(formData.service)}
+                              className={optionButtonClass(true)}
+                            >
+                              <span>{formData.service}</span>
+                              <LucideIcon name="Check" size={18} className="text-emerald-400" />
+                            </button>
+                          )}
+                        {SERVICE_OPTIONS.map((option) => (
+                          <button
+                            key={option.value}
+                            type="button"
+                            onClick={() => pickService(option.value)}
+                            className={optionButtonClass(formData.service === option.value)}
+                          >
+                            <span className="flex items-center gap-3">
+                              <LucideIcon name={option.icon} size={18} className="text-emerald-400" />
+                              {option.label}
+                            </span>
+                            {formData.service === option.value && (
+                              <LucideIcon name="Check" size={18} className="text-emerald-400" />
+                            )}
+                          </button>
+                        ))}
+                      </motion.div>
+                    )}
 
-                    {/* Company */}
-                    <div className="space-y-2">
-                      <label htmlFor="company" className="text-xs font-bold text-slate-400 uppercase tracking-widest font-mono">
-                        {content.contact.form.companyLabel}
-                      </label>
-                      <div className="relative">
-                        <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500 pointer-events-none">
-                          <LucideIcon name="Building2" size={16} />
-                        </span>
-                        <input
-                          id="company"
-                          type="text"
-                          name="company"
-                          value={formData.company}
-                          onChange={handleChange}
-                          placeholder={content.contact.form.companyPlaceholder}
-                          className="w-full pl-10 pr-4 py-3.5 rounded-xl border border-slate-800 bg-slate-950/50 hover:border-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-white placeholder-slate-600 transition-all duration-200"
-                        />
-                      </div>
-                    </div>
-                  </div>
+                    {step === 1 && (
+                      <motion.div
+                        key="step-goal"
+                        initial={{ opacity: 0, x: 24 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -24 }}
+                        transition={{ duration: 0.25 }}
+                        className="space-y-3"
+                      >
+                        <h3 className="text-xl sm:text-2xl font-black text-white font-display pb-2">
+                          Qual é o seu objetivo principal?
+                        </h3>
+                        {GOAL_OPTIONS.map((goal) => (
+                          <button
+                            key={goal}
+                            type="button"
+                            onClick={() => pickGoal(goal)}
+                            className={optionButtonClass(formData.goal === goal)}
+                          >
+                            <span>{goal}</span>
+                            {formData.goal === goal && (
+                              <LucideIcon name="Check" size={18} className="text-emerald-400" />
+                            )}
+                          </button>
+                        ))}
+                      </motion.div>
+                    )}
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    {/* Service select dropdown */}
-                    <div className="space-y-2">
-                      <label htmlFor="service" className="text-xs font-bold text-slate-400 uppercase tracking-widest font-mono">
-                        {content.contact.form.serviceLabel} <span className="text-emerald-500">*</span>
-                      </label>
-                      <div className="relative">
-                        <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500 pointer-events-none">
-                          <LucideIcon name="LayoutGrid" size={16} />
-                        </span>
-                        <select
-                          id="service"
-                          name="service"
-                          required
-                          value={formData.service}
-                          onChange={handleChange}
-                          className="w-full pl-10 pr-4 py-3.5 rounded-xl border border-slate-800 bg-slate-950/50 hover:border-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-white transition-all duration-200 appearance-none cursor-pointer"
+                    {step === 2 && (
+                      <motion.div
+                        key="step-contact"
+                        initial={{ opacity: 0, x: 24 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -24 }}
+                        transition={{ duration: 0.25 }}
+                        className="space-y-5"
+                      >
+                        <h3 className="text-xl sm:text-2xl font-black text-white font-display">
+                          Como te chamo no WhatsApp?
+                        </h3>
+                        <div className="space-y-2">
+                          <label htmlFor="name" className="text-xs font-bold text-slate-400 uppercase tracking-widest font-mono">
+                            {content.contact.form.nameLabel}
+                          </label>
+                          <div className="relative">
+                            <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500 pointer-events-none">
+                              <LucideIcon name="User" size={16} />
+                            </span>
+                            <input
+                              id="name"
+                              type="text"
+                              name="name"
+                              autoComplete="name"
+                              value={formData.name}
+                              onChange={handleChange}
+                              placeholder={content.contact.form.namePlaceholder}
+                              className={inputClass}
+                            />
+                          </div>
+                        </div>
+                        <div className="space-y-2">
+                          <label htmlFor="whatsapp" className="text-xs font-bold text-slate-400 uppercase tracking-widest font-mono">
+                            {content.contact.form.phoneLabel}
+                          </label>
+                          <div className="relative">
+                            <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500 pointer-events-none">
+                              <LucideIcon name="Phone" size={16} />
+                            </span>
+                            <input
+                              id="whatsapp"
+                              type="tel"
+                              name="whatsapp"
+                              autoComplete="tel"
+                              inputMode="tel"
+                              value={formData.whatsapp}
+                              onChange={handleChange}
+                              placeholder={content.contact.form.phonePlaceholder}
+                              className={inputClass}
+                            />
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={goNextFromContact}
+                          className="w-full py-4 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black rounded-xl flex items-center justify-center space-x-2 transition-all shadow-lg shadow-emerald-500/10 cursor-pointer"
                         >
-                          <option value="" disabled className="bg-slate-900 text-slate-500">
-                            {content.contact.form.servicePlaceholder}
-                          </option>
-                          {content.contact.form.services.map((svc) => (
-                            <option key={svc} value={svc} className="bg-slate-900 text-white">
-                              {svc}
-                            </option>
-                          ))}
-                        </select>
-                        <span className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-500 pointer-events-none">
-                          <LucideIcon name="ChevronDown" size={16} />
-                        </span>
-                      </div>
-                    </div>
+                          <span>Continuar</span>
+                          <LucideIcon name="ArrowUpRight" size={18} />
+                        </button>
+                      </motion.div>
+                    )}
 
-                    {/* Budget select dropdown */}
-                    <div className="space-y-2">
-                      <label htmlFor="budget" className="text-xs font-bold text-slate-400 uppercase tracking-widest font-mono">
-                        {content.contact.form.budgetLabel}
-                      </label>
-                      <div className="relative">
-                        <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500 pointer-events-none">
-                          <LucideIcon name="DollarSign" size={16} />
-                        </span>
-                        <select
-                          id="budget"
-                          name="budget"
-                          value={formData.budget}
+                    {step === 3 && (
+                      <motion.div
+                        key="step-detail"
+                        initial={{ opacity: 0, x: 24 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -24 }}
+                        transition={{ duration: 0.25 }}
+                        className="space-y-5"
+                      >
+                        <h3 className="text-xl sm:text-2xl font-black text-white font-display">
+                          Quer adiantar algum detalhe? <span className="text-slate-500 text-base font-bold">(opcional)</span>
+                        </h3>
+                        <div className="rounded-xl border border-slate-800 bg-slate-950/50 px-5 py-4 text-sm text-slate-300 space-y-1">
+                          <p><span className="text-slate-500 font-bold">Preciso de:</span> {formData.service}</p>
+                          <p><span className="text-slate-500 font-bold">Objetivo:</span> {formData.goal}</p>
+                          <p><span className="text-slate-500 font-bold">Contato:</span> {formData.name} · {formData.whatsapp}</p>
+                        </div>
+                        <textarea
+                          id="message"
+                          name="message"
+                          rows={3}
+                          value={formData.message}
                           onChange={handleChange}
-                          className="w-full pl-10 pr-4 py-3.5 rounded-xl border border-slate-800 bg-slate-950/50 hover:border-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-white transition-all duration-200 appearance-none cursor-pointer"
+                          placeholder="Ex.: tenho uma clínica em Passos e hoje só uso Instagram..."
+                          className="w-full px-4 py-3.5 rounded-xl border border-slate-800 bg-slate-950/50 hover:border-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-white placeholder-slate-600 transition-all duration-200 resize-none"
+                        />
+                        <button
+                          type="submit"
+                          disabled={isSubmitting}
+                          className="w-full py-4 bg-emerald-500 hover:bg-emerald-600 disabled:bg-slate-800 text-slate-950 disabled:text-slate-500 font-black rounded-xl flex items-center justify-center space-x-2 transition-all shadow-lg shadow-emerald-500/10 hover:shadow-xl hover:shadow-emerald-500/20 transform hover:-translate-y-0.5 cursor-pointer disabled:transform-none disabled:shadow-none"
                         >
-                          <option value="" className="bg-slate-900 text-slate-500">
-                            {content.contact.form.budgetPlaceholder}
-                          </option>
-                          {content.contact.form.budgets.map((bdg) => (
-                            <option key={bdg} value={bdg} className="bg-slate-900 text-white">
-                              {bdg}
-                            </option>
-                          ))}
-                        </select>
-                        <span className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-500 pointer-events-none">
-                          <LucideIcon name="ChevronDown" size={16} />
-                        </span>
-                      </div>
-                    </div>
-                  </div>
+                          {isSubmitting ? (
+                            <>
+                              <LucideIcon name="Loader2" className="animate-spin" size={18} />
+                              <span>{content.contact.form.submittingButton}</span>
+                            </>
+                          ) : (
+                            <>
+                              <LucideIcon name="MessageSquare" size={18} />
+                              <span>{content.contact.form.submitButton}</span>
+                            </>
+                          )}
+                        </button>
+                        <p className="text-center text-xs text-slate-500">
+                          Sem compromisso. Eu mesmo respondo no WhatsApp, sem robô de vendas.
+                        </p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
 
-                  {/* Message details */}
-                  <div className="space-y-2">
-                    <label htmlFor="message" className="text-xs font-bold text-slate-400 uppercase tracking-widest font-mono">
-                      {content.contact.form.messageLabel} <span className="text-emerald-500">*</span>
-                    </label>
-                    <textarea
-                      id="message"
-                      name="message"
-                      required
-                      rows={5}
-                      value={formData.message}
-                      onChange={handleChange}
-                      placeholder={content.contact.form.messagePlaceholder}
-                      className="w-full px-4 py-3.5 rounded-xl border border-slate-800 bg-slate-950/50 hover:border-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-white placeholder-slate-600 transition-all duration-200 resize-none"
-                    />
-                  </div>
-
-                  {/* Error Notification inside panel */}
                   {errorMessage && submitStatus === "idle" && (
                     <motion.div
                       initial={{ opacity: 0, y: -10 }}
@@ -659,26 +644,18 @@ export function ContactSection() {
                     </motion.div>
                   )}
 
-                  {/* Submit Button */}
-                  <div className="pt-2">
+                  {step > 0 && (
                     <button
-                      type="submit"
-                      disabled={isSubmitting}
-                      className="w-full py-4 bg-emerald-500 hover:bg-emerald-600 disabled:bg-slate-800 text-slate-950 disabled:text-slate-500 font-black rounded-xl flex items-center justify-center space-x-2 transition-all shadow-lg shadow-emerald-500/10 hover:shadow-xl hover:shadow-emerald-500/20 transform hover:-translate-y-0.5 cursor-pointer disabled:transform-none disabled:shadow-none"
+                      type="button"
+                      onClick={() => {
+                        setErrorMessage("");
+                        setStep(step - 1);
+                      }}
+                      className="text-sm font-bold text-slate-500 hover:text-white transition-colors cursor-pointer"
                     >
-                      {isSubmitting ? (
-                        <>
-                          <LucideIcon name="Loader2" className="animate-spin" size={18} />
-                          <span>{content.contact.form.submittingButton}</span>
-                        </>
-                      ) : (
-                        <>
-                          <LucideIcon name="Send" size={18} />
-                          <span>{content.contact.form.submitButton}</span>
-                        </>
-                      )}
+                      ← Voltar
                     </button>
-                  </div>
+                  )}
                 </motion.form>
               )}
             </AnimatePresence>
@@ -686,7 +663,6 @@ export function ContactSection() {
         </div>
       </div>
 
-      {/* Floating WhatsApp Action Button */}
       <div className="fixed bottom-6 right-6 z-40">
         <motion.button
           onClick={handleWhatsAppDirect}
@@ -695,12 +671,8 @@ export function ContactSection() {
           className="h-14 w-14 rounded-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 flex items-center justify-center shadow-2xl shadow-emerald-500/30 border border-emerald-400/20 cursor-pointer relative group transition-all duration-300"
           aria-label="Falar no WhatsApp"
         >
-          {/* Pulsating outline ring */}
           <span className="absolute inset-0 rounded-full bg-emerald-500/20 animate-ping pointer-events-none" />
-          
           <LucideIcon name="MessageSquare" size={26} />
-
-          {/* Tooltip on hover */}
           <span className="absolute right-16 scale-0 group-hover:scale-100 bg-slate-900 border border-slate-800 text-white font-bold text-xs py-2 px-3.5 rounded-xl whitespace-nowrap shadow-xl transition-all duration-200 origin-right">
             Dúvidas? Fale direto no WhatsApp! 💬
           </span>
