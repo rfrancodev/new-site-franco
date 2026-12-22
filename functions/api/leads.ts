@@ -92,11 +92,13 @@ export async function onRequestPost(context: RequestContext): Promise<Response> 
     const budget = (data.budget || "").trim();
     const rawMessage = (data.message || "").trim();
 
-    if (!name || !whatsapp || !email || !rawMessage) {
+    // Fluxo em etapas: e-mail e mensagem detalhada são opcionais.
+    // O mínimo para registrar o lead é nome + WhatsApp.
+    if (!name || !whatsapp) {
       return new Response(
-        JSON.stringify({ 
-          success: false, 
-          error: "Campos obrigatórios ausentes. Certifique-se de enviar nome, email, whatsapp e mensagem." 
+        JSON.stringify({
+          success: false,
+          error: "Campos obrigatórios ausentes. Certifique-se de enviar nome e whatsapp."
         }),
         { status: 400, headers: CORS_HEADERS }
       );
