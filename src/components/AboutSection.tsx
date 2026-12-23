@@ -1,7 +1,7 @@
 import { motion } from "motion/react";
 import { LucideIcon } from "./LucideIcon";
 import content from "../content/content.json";
-import sobreDeveloper from "../assets/images/sobre_developer_1782697203091.jpeg";
+const sobreDeveloper = "/images/sobre.jpg";
 
 const authorityCards = [
   {
