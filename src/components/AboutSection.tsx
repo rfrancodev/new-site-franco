@@ -180,6 +180,8 @@ export function AboutSection() {
                   src={sobreDeveloper}
                   alt={content.about.name}
                   referrerPolicy="no-referrer"
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/10 to-transparent opacity-70 group-hover:opacity-50 transition-opacity duration-300" />

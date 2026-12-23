@@ -333,6 +333,32 @@
       }
     ]
   },
+  "faq": {
+    "title": "Perguntas frequentes",
+    "subtitle": "Criação de sites em Passos/MG, automação e dashboards para empresas que querem sair do manual.",
+    "items": [
+      {
+        "question": "Quanto custa criar um site para minha empresa?",
+        "answer": "O site profissional sai por R$ 549 à vista ou 12x de R$ 49, com hospedagem e domínio próprio inclusos por 1 ano. Antes de fechar, você recebe uma prévia gratuita para ver como ficaria, sem compromisso."
+      },
+      {
+        "question": "Em quanto tempo meu site fica pronto?",
+        "answer": "Depois da confirmação, a entrega é em 24 horas. Você aprova a prévia, eu publico no seu domínio e entrego pronto para divulgar no Instagram, no Google e no WhatsApp."
+      },
+      {
+        "question": "Você atende só Passos/MG?",
+        "answer": "A base é Passos/MG e região, mas o atendimento é online para todo o Brasil. Sites, landing pages, automações e dashboards são entregues remotamente, com conversa direta comigo no WhatsApp."
+      },
+      {
+        "question": "Além de site, o que você faz?",
+        "answer": "Automação de processos para eliminar tarefas manuais, dashboards em Power BI para acompanhar indicadores, sistemas web sob medida e agentes de IA para atendimento e vendas. A ideia é a mesma: tirar sua empresa do manual."
+      },
+      {
+        "question": "Como começo?",
+        "answer": "Responda as 3 perguntas rápidas na seção de contato aqui do site. Suas respostas caem direto no meu WhatsApp e eu mesmo retorno, sem robô de vendas, em até 24 horas úteis."
+      }
+    ]
+  },
   "contact": {
     "title": "Vamos transformar sua ideia em uma solução que gera resultados?",
     "subtitle": "Responda 3 perguntas rápidas e caia direto no meu WhatsApp. Sem formulário chato, sem compromisso, e eu mesmo respondo em até 24 horas úteis.",
