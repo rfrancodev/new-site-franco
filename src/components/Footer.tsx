@@ -1,6 +1,6 @@
 import { LucideIcon } from "./LucideIcon";
 import content from "../content/content.json";
-import logoImage from "../assets/images/logo_640_1782697170092.jpg";
+const logoImage = "/logo-640.jpg";
 
 export function Footer() {
   const scrollToSection = (id: string) => {

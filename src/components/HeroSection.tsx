@@ -3,7 +3,7 @@ import { motion } from "motion/react";
 import { LucideIcon } from "./LucideIcon";
 import { TiltCard } from "./TiltCard";
 import content from "../content/content.json";
-import backgroundHome from "../assets/images/background_home_1782697188806.jpg";
+const backgroundHome = "/images/background-home.jpg";
 
 interface Token {
   text: string;

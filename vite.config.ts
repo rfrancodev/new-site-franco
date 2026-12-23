@@ -1,24 +1,26 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
-import fs from 'fs';
+import imagesData from './images-data.json';
 import {defineConfig} from 'vite';
 
 
-// As imagens em public/ estavam corrompidas no repositório (binário gravado
-// como texto). Este plugin emite cópias íntegras a partir de src/assets nos
-// caminhos estáveis usados por og:image, favicon e schema.
+// Imagens otimizadas embutidas em base64 (images-data.json) e emitidas nos
+// caminhos estaveis usados pela pagina, og:image, favicon e schema. Os
+// originais em src/assets eram pesados (1,74 MB no total); as versoes
+// recomprimidas somam cerca de 356 KB, mais a og-image de 1200x630.
 function publicImagesPlugin() {
   const files: Record<string, string> = {
-    'images/background-home.jpg': 'src/assets/images/background_home_1782697188806.jpg',
-    'images/sobre.jpg': 'src/assets/images/sobre_developer_1782697203091.jpeg',
-    'logo-640.jpg': 'src/assets/images/logo_640_1782697170092.jpg',
+    'images/background-home.jpg': (imagesData as any).background,
+    'images/sobre.jpg': (imagesData as any).sobre,
+    'logo-640.jpg': (imagesData as any).logo,
+    'images/og-image.jpg': (imagesData as any).og,
   };
   return {
     name: 'public-images',
     generateBundle(this: any) {
-      for (const [fileName, sourcePath] of Object.entries(files)) {
-        this.emitFile({ type: 'asset', fileName, source: fs.readFileSync(path.resolve(__dirname, sourcePath)) });
+      for (const [fileName, b64] of Object.entries(files)) {
+        this.emitFile({ type: 'asset', fileName, source: Buffer.from(b64, 'base64') });
       }
     },
   };
