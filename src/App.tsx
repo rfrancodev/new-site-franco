@@ -366,7 +366,7 @@ export default function App() {
           <div className="panel-inner about">
             <Reveal index={0} as="p" className="eyebrow">Sobre</Reveal>
             <Reveal index={1} as="h2" className="panel-title">
-              Você fala com <span className="accent">quem faz.</span>
+              Você fala diretamente com <span className="accent">quem faz.</span>
             </Reveal>
             <div className="about-body">
               <Reveal index={2} className="about-photo">
