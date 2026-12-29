@@ -417,7 +417,9 @@ export default function App() {
           <div className="panel-inner contact">
             <Reveal index={0} as="p" className="eyebrow">Contato</Reveal>
             <Reveal index={1} as="h2" className="panel-title contact-title">
-              Sua empresa no <span className="accent">automático, com IA.</span>
+              <span className="hero-line">Sua empresa</span>
+              <span className="hero-line accent">no automático,</span>
+              <span className="hero-line accent">com IA.</span>
             </Reveal>
             <Reveal index={2} as="p" className="contact-subtitle">
               Controle e informação na sua mão, empresa no automático com segurança. Comece hoje.

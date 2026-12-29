@@ -257,13 +257,14 @@ a {
 
 /* Hero */
 .hero-title {
-  font-size: clamp(2.9rem, 13.5vw, 5.6rem);
+  font-size: clamp(2.4rem, 11.2vw, 5.2rem);
   line-height: 1.02;
   font-weight: 800;
 }
 
 .hero-line {
   display: block;
+  white-space: nowrap;
 }
 
 .hero-subtitle {
