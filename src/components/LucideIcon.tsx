@@ -24,7 +24,10 @@ import {
   Loader2,
   ChevronDown,
   AlertTriangle,
-  Terminal
+  Terminal,
+  Nfc,
+  ArrowLeft,
+  ArrowDown
 } from "lucide-react";
 
 interface LucideIconProps {
@@ -59,7 +62,10 @@ export function LucideIcon({ name, className = "", size = 24 }: LucideIconProps)
     Loader2,
     ChevronDown,
     AlertTriangle,
-    Terminal
+    Terminal,
+    Nfc,
+    ArrowLeft,
+    ArrowDown
   };
 
   const IconComponent = icons[name] || HelpCircle;
