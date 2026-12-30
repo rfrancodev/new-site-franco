@@ -1030,3 +1030,223 @@ a {
     opacity: 1;
   }
 }
+
+/* Elementos só do desktop ficam fora do mobile */
+.contact-whatsapp-desktop {
+  display: none;
+}
+
+/* ===== Versão desktop (>= 1024px) — mobile intocado ===== */
+@media (min-width: 1024px) {
+  .header {
+    padding-left: 48px;
+    padding-right: 48px;
+  }
+
+  .panel {
+    padding: 84px 48px 96px;
+  }
+
+  .panel-inner {
+    max-width: 1240px;
+  }
+
+  .panel-title {
+    font-size: clamp(2.4rem, 3.6vw, 3.4rem);
+    margin-bottom: 26px;
+  }
+
+  .bottom-bar {
+    padding-left: 48px;
+    padding-right: 48px;
+  }
+
+  .segments {
+    max-width: 560px;
+    margin: 0 auto;
+  }
+
+  /* Home: texto à esquerda, Pipeline Vivo à direita */
+  .hero {
+    display: grid;
+    grid-template-columns: 0.92fr 1.08fr;
+    align-items: center;
+    gap: 44px;
+  }
+
+  .hero-title {
+    font-size: clamp(3rem, 4.4vw, 4.3rem);
+  }
+
+  .pipeline-slot {
+    min-width: 0;
+  }
+
+  /* Soluções: grade 3x2 inteira na tela, sem carrossel */
+  .solutions-inner .panel-title {
+    margin-bottom: 20px;
+  }
+
+  .solutions-inner .carousel {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+
+  .solutions-inner .solution-card {
+    min-height: 0;
+    padding: 20px 22px;
+  }
+
+  .solutions-inner .card-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    margin-bottom: 12px;
+  }
+
+  .solutions-inner .card h3 {
+    font-size: 1.18rem;
+    margin-bottom: 6px;
+  }
+
+  .solutions-inner .card p {
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+
+  .solutions-inner .card .card-gain {
+    padding-top: 12px;
+  }
+
+  /* Como funciona: 3 passos em linha */
+  .steps {
+    gap: 16px;
+  }
+
+  .step-card {
+    min-height: 210px;
+    padding: 28px;
+  }
+
+  /* Resultados: 2x2 no desktop estreito, 4 em linha no largo */
+  .results-inner .carousel {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+
+  .results-inner .result-card {
+    min-height: 200px;
+  }
+
+  /* Sobre: foto de fundo da seção inteira, sem linha nem tarja */
+  .about-media {
+    inset: 0;
+    height: 100%;
+  }
+
+  .about-media img {
+    object-position: 74% 28%;
+  }
+
+  .about-media::after {
+    background:
+      linear-gradient(90deg, rgba(5, 11, 24, 0.94) 0%, rgba(5, 11, 24, 0.82) 38%, rgba(5, 11, 24, 0.38) 62%, rgba(5, 11, 24, 0.08) 84%, rgba(5, 11, 24, 0.22) 100%),
+      linear-gradient(180deg, rgba(5, 11, 24, 0.55) 0%, rgba(5, 11, 24, 0) 26%, rgba(5, 11, 24, 0) 68%, rgba(5, 11, 24, 0.72) 100%);
+  }
+
+  .about {
+    max-width: 1240px;
+    justify-content: center;
+    padding: 84px 48px 96px;
+  }
+
+  .about-title {
+    max-width: 12ch;
+    font-size: clamp(2.6rem, 3.8vw, 3.6rem);
+  }
+
+  .about-body {
+    margin-top: 34px;
+    padding-top: 0;
+    max-width: 540px;
+  }
+
+  .about-name,
+  .proofs li {
+    text-shadow: 0 2px 18px rgba(5, 11, 24, 0.8);
+  }
+
+  /* Dúvidas: título à esquerda, perguntas largas à direita */
+  .faq-layout {
+    display: grid;
+    grid-template-columns: 0.78fr 1.22fr;
+    gap: 64px;
+    align-items: start;
+  }
+
+  .faq {
+    max-width: none;
+  }
+
+  .faq-item > button {
+    padding: 19px 22px;
+  }
+
+  /* Contato: duas colunas, formulário aberto à direita */
+  .contact {
+    display: grid;
+    grid-template-columns: 0.95fr 1.05fr;
+    column-gap: 56px;
+    align-items: center;
+  }
+
+  .contact-copy {
+    min-width: 0;
+  }
+
+  .contact-title {
+    font-size: clamp(2.6rem, 3.8vw, 3.6rem);
+  }
+
+  .contact-whatsapp-desktop {
+    display: block;
+  }
+
+  .contact-form-column {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    min-width: 0;
+  }
+
+  .contact .form-card {
+    max-width: none;
+    padding: 30px;
+  }
+
+  .contact .contact-actions {
+    display: none;
+  }
+
+  .contact .form-nav-first {
+    justify-content: flex-end;
+  }
+
+  .contact .form-nav-first .button-ghost {
+    display: none;
+  }
+
+  .contact-links {
+    grid-column: 1;
+    margin-top: 34px;
+  }
+
+  .copyright {
+    grid-column: 1;
+  }
+}
+
+@media (min-width: 1280px) {
+  .results-inner .carousel {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

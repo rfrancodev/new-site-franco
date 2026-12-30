@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { LucideIcon } from "./components/LucideIcon";
+import { PipelineVivo } from "./components/PipelineVivo";
 import content from "./content/content.json";
 
 const WHATSAPP_URL = `https://wa.me/${content.site.whatsappNumber}?text=${encodeURIComponent(
@@ -262,6 +263,7 @@ export default function App() {
         {/* 1 — Início */}
         <section id="inicio" data-panel={0} className={`panel ${active === 0 ? "active" : ""}`} aria-label="Início">
           <div className="panel-inner hero">
+            <div className="hero-copy">
             <Reveal index={0} as="h1" className="hero-title">
               <span className="hero-line">Sua empresa</span>
               <span className="hero-line accent">no automático,</span>
@@ -279,12 +281,14 @@ export default function App() {
                 Ver soluções
               </button>
             </Reveal>
+            </div>
+            <PipelineVivo active={active === 0} />
           </div>
         </section>
 
         {/* 2 — Soluções */}
         <section id="solucoes" data-panel={1} className={`panel ${active === 1 ? "active" : ""}`} aria-label="Soluções">
-          <div className="panel-inner">
+          <div className="panel-inner solutions-inner">
             <Reveal index={0} as="p" className="eyebrow">Soluções</Reveal>
             <Reveal index={1} as="h2" className="panel-title">
               Seu problema, <span className="accent">resolvido.</span>
@@ -340,7 +344,7 @@ export default function App() {
 
         {/* 4 — Resultados */}
         <section id="resultados" data-panel={3} className={`panel ${active === 3 ? "active" : ""}`} aria-label="Resultados">
-          <div className="panel-inner">
+          <div className="panel-inner results-inner">
             <Reveal index={0} as="p" className="eyebrow">Resultados</Reveal>
             <Reveal index={1} as="h2" className="panel-title">
               O que muda <span className="accent">na sua empresa.</span>
@@ -403,12 +407,14 @@ export default function App() {
 
         {/* 6 — Dúvidas */}
         <section id="duvidas" data-panel={5} className={`panel ${active === 5 ? "active" : ""}`} aria-label="Dúvidas">
-          <div className="panel-inner">
-            <Reveal index={0} as="p" className="eyebrow">Dúvidas</Reveal>
-            <Reveal index={1} as="h2" className="panel-title">
-              Perguntas <span className="accent">diretas.</span>
-            </Reveal>
-            <Reveal index={2}>
+          <div className="panel-inner faq-layout">
+            <div className="faq-heading">
+              <Reveal index={0} as="p" className="eyebrow">Dúvidas</Reveal>
+              <Reveal index={1} as="h2" className="panel-title">
+                Perguntas <span className="accent">diretas.</span>
+              </Reveal>
+            </div>
+            <Reveal index={2} className="faq-column">
               <Faq />
             </Reveal>
           </div>
@@ -417,6 +423,7 @@ export default function App() {
         {/* 7 — Contato */}
         <section id="contato" data-panel={6} className={`panel ${active === 6 ? "active" : ""}`} aria-label="Contato">
           <div className="panel-inner contact">
+            <div className="contact-copy">
             <Reveal index={0} as="p" className="eyebrow">Contato</Reveal>
             <Reveal index={1} as="h2" className="panel-title contact-title">
               <span className="hero-line">Sua empresa</span>
@@ -426,7 +433,14 @@ export default function App() {
             <Reveal index={2} as="p" className="contact-subtitle">
               Controle e informação na sua mão, empresa no automático com segurança. Comece hoje.
             </Reveal>
-            <Reveal index={3}>
+            <Reveal index={3} className="contact-whatsapp-desktop">
+              <a className="button button-whatsapp button-large" href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
+                <LucideIcon name="MessageSquare" size={20} />
+                Falar no WhatsApp
+              </a>
+            </Reveal>
+            </div>
+            <Reveal index={3} className="contact-form-column">
               <ContactForm />
             </Reveal>
             <Reveal index={4} className="contact-links">
@@ -516,7 +530,7 @@ function Faq() {
 }
 
 function ContactForm() {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(() => typeof window !== "undefined" && window.innerWidth >= 1024);
   const [step, setStep] = useState(0);
   const [service, setService] = useState("");
   const [nameCompany, setNameCompany] = useState("");
@@ -738,7 +752,7 @@ function ContactForm() {
         </a>
       )}
 
-      <div className="form-nav">
+      <div className={`form-nav ${step === 0 ? "form-nav-first" : ""}`}>
         <button
           type="button"
           className="button button-ghost"
