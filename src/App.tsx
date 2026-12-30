@@ -73,7 +73,7 @@ const FAQ_ITEMS = [
   {
     question: "Quanto custa?",
     answer:
-      "Custa menos do que perder tempo, cliente e oportunidade todo mês no manual. Site: R$ 549 à vista ou 12x de R$ 49, com hospedagem e domínio por 1 ano. Sistemas e automação: orçamento fechado depois do diagnóstico, sem surpresa.",
+      "Custa menos do que perder tempo, cliente e oportunidade todo mês no manual. Site com prévia gratuita, sem compromisso. Sistemas e automação: orçamento fechado depois do diagnóstico, sem surpresa.",
   },
   {
     question: "Como o cartão NFC ajuda meu negócio?",
