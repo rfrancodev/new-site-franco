@@ -454,23 +454,59 @@ a {
   font-size: 1.25rem;
 }
 
-/* Sobre */
-.about-body {
-  display: grid;
-  gap: 24px;
+/* Sobre — foto imersiva full-bleed com degradê */
+.about-panel {
+  position: relative;
+  overflow: hidden;
+  align-items: stretch;
+  padding: 0;
 }
 
-.about-photo {
-  max-width: 300px;
+.about-media {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: min(58dvh, 560px);
+  pointer-events: none;
 }
 
-.about-photo img {
+.about-media img {
   width: 100%;
-  aspect-ratio: 4 / 3;
+  height: 100%;
   object-fit: cover;
-  border-radius: 24px;
-  border: 1px solid var(--border);
+  object-position: 30% 22%;
   display: block;
+}
+
+.about-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(5, 11, 24, 0.9) 0%, rgba(5, 11, 24, 0.45) 26%, rgba(5, 11, 24, 0) 48%),
+    linear-gradient(90deg, rgba(5, 11, 24, 0.78) 0%, rgba(5, 11, 24, 0.28) 46%, rgba(5, 11, 24, 0) 72%),
+    linear-gradient(180deg, rgba(5, 11, 24, 0) 42%, rgba(5, 11, 24, 0.72) 76%, var(--ink) 100%);
+}
+
+.about {
+  position: relative;
+  z-index: 1;
+  max-width: 1080px;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: calc(env(safe-area-inset-top, 0px) + 92px) 22px calc(env(safe-area-inset-bottom, 0px) + 118px);
+}
+
+.about-title {
+  font-size: clamp(2rem, 8vw, 3.4rem);
+  max-width: 11ch;
+  margin-bottom: 0;
+  text-shadow: 0 2px 24px rgba(5, 11, 24, 0.65);
+}
+
+.about-body {
+  margin-top: auto;
+  padding-top: 32px;
 }
 
 .about-name {
@@ -897,18 +933,21 @@ a {
     min-height: 190px;
   }
 
-  .about-body {
-    grid-template-columns: 340px 1fr;
-    align-items: center;
-    gap: 44px;
+  .about {
+    padding-left: 48px;
+    padding-right: 48px;
   }
 
-  .about-photo {
-    max-width: none;
+  .about-media {
+    height: min(62dvh, 620px);
   }
 
-  .about-photo img {
-    aspect-ratio: 4 / 5;
+  .about-media img {
+    object-position: 50% 24%;
+  }
+
+  .about-title {
+    max-width: 13ch;
   }
 }
 
@@ -920,6 +959,19 @@ a {
 
   .panel-title {
     margin-bottom: 22px;
+  }
+
+  .about-panel {
+    padding: 0;
+  }
+
+  .about {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 84px);
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 104px);
+  }
+
+  .about-title {
+    margin-bottom: 0;
   }
 
   .faq-item > button {
@@ -962,13 +1014,6 @@ a {
     min-width: 46px;
   }
 
-  .about-photo {
-    max-width: 205px;
-  }
-
-  .about-photo img {
-    aspect-ratio: 16 / 10;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

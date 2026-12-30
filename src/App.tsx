@@ -18,11 +18,10 @@ const SECTIONS = [
 
 const SOLUTIONS = [
   {
-    icon: "Nfc",
-    title: "Cartão NFC",
-    description: "Encostou o celular, caiu na avaliação do Google. Envio para todo o Brasil.",
-    gain: "Pedir pelo WhatsApp →",
-    href: WHATSAPP_URL,
+    icon: "Sparkles",
+    title: "IA aplicada",
+    description: "IA trabalhando no atendimento e nas tarefas do dia a dia.",
+    gain: "Para quem quer mais horas no dia.",
   },
   {
     icon: "LayoutGrid",
@@ -43,16 +42,17 @@ const SOLUTIONS = [
     gain: "Para quem quer tomar decisão certa.",
   },
   {
-    icon: "Sparkles",
-    title: "IA aplicada",
-    description: "IA trabalhando no atendimento e nas tarefas do dia a dia.",
-    gain: "Para quem quer mais horas no dia.",
-  },
-  {
     icon: "Globe",
     title: "Criação de sites",
     description: "Site profissional com prévia gratuita e entrega rápida após a confirmação.",
     gain: "Para quem quer ser encontrado e chamado.",
+  },
+  {
+    icon: "Nfc",
+    title: "Cartão NFC",
+    description: "Encostou o celular, caiu na avaliação do Google. Envio para todo o Brasil.",
+    gain: "Pedir pelo WhatsApp →",
+    href: WHATSAPP_URL,
   },
 ];
 
@@ -362,16 +362,18 @@ export default function App() {
         </section>
 
         {/* 5 — Sobre */}
-        <section id="sobre" data-panel={4} className={`panel ${active === 4 ? "active" : ""}`} aria-label="Sobre">
+        <section id="sobre" data-panel={4} className={`panel about-panel ${active === 4 ? "active" : ""}`} aria-label="Sobre">
+          <div className="about-media" aria-hidden="true">
+            <img src="/images/sobre.jpg" alt="" loading="lazy" decoding="async" />
+          </div>
           <div className="panel-inner about">
-            <Reveal index={0} as="p" className="eyebrow">Sobre</Reveal>
-            <Reveal index={1} as="h2" className="panel-title">
-              Você fala diretamente com <span className="accent">quem faz.</span>
-            </Reveal>
-            <div className="about-body">
-              <Reveal index={2} className="about-photo">
-                <img src="/images/sobre.jpg" alt="Rafael Franco trabalhando no laptop" loading="lazy" decoding="async" />
+            <div className="about-heading">
+              <Reveal index={0} as="p" className="eyebrow">Sobre</Reveal>
+              <Reveal index={1} as="h2" className="panel-title about-title">
+                Você fala diretamente com <span className="accent">quem faz.</span>
               </Reveal>
+            </div>
+            <div className="about-body">
               <div className="about-text">
                 <Reveal index={3} as="h3" className="about-name">Rafael Franco</Reveal>
                 <ul className="proofs">
